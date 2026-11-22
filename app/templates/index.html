@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1 class="h3 mb-3">Paniers disponibles</h1>
+
+{% if paniers %}
+<div class="row g-3">
+  {% for p in paniers %}
+  <div class="col-12 col-md-6 col-lg-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5 card-title">{{ p.titre }}</h2>
+        <p class="text-muted mb-1">{{ p.commerce.nom }} — {{ p.commerce.ville }}</p>
+        <p class="card-text">{{ p.description }}</p>
+        <p class="mb-1">
+          <strong>{{ "%.2f"|format(p.prix) }} DT</strong>
+          <span class="text-decoration-line-through text-muted">
+            {{ "%.2f"|format(p.valeur_estimee) }} DT</span>
+        </p>
+        <p class="small mb-0">
+          Retrait : {{ p.debut_retrait.strftime("%d/%m %H:%M") }}
+          – {{ p.fin_retrait.strftime("%H:%M") }}<br>
+          Restants : {{ p.quantite_restante }}
+        </p>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">Aucun panier disponible pour le moment.</p>
+{% endif %}
+{% endblock %}

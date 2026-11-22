@@ -1,0 +1,17 @@
+# Environnement virtuel et caches Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Base de données locale et secrets
+instance/
+*.db
+.env
+
+# Éditeur
+.vscode/
+.idea/
