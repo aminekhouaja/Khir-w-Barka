@@ -1,3 +1,5 @@
 :root { --brand: #D45A3A; }
 .bg-brand { background-color: var(--brand); }
 .card { border-color: #f0d5cc; }
+.btn-brand { background-color: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-brand:hover { background-color: #b84a2e; border-color: #b84a2e; color: #fff; }

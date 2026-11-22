@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titre %}Mes paniers — TGTG Tunisie{% endblock %}
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Mes paniers</h1>
+  <a class="btn btn-brand" href="{{ url_for('paniers.nouveau') }}">Publier un panier</a>
+</div>
+{% if paniers %}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Titre</th><th>Prix</th><th>Quantité</th><th>Retrait</th><th>État</th></tr></thead>
+    <tbody>
+      {% for p in paniers %}
+      <tr>
+        <td>{{ p.titre }}</td>
+        <td>{{ "%.2f"|format(p.prix) }} DT</td>
+        <td>{{ p.quantite_restante }}</td>
+        <td>{{ p.debut_retrait.strftime("%d/%m %H:%M") }} – {{ p.fin_retrait.strftime("%H:%M") }}</td>
+        <td>{% if p.actif %}<span class="badge text-bg-success">Actif</span>
+            {% else %}<span class="badge text-bg-secondary">Désactivé</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-muted">Vous n'avez pas encore publié de panier.</p>
+{% endif %}
+{% endblock %}

@@ -12,6 +12,25 @@
   <nav class="navbar navbar-expand-lg navbar-dark bg-brand">
     <div class="container">
       <a class="navbar-brand" href="{{ url_for('main.accueil') }}">TGTG Tunisie</a>
+      <ul class="navbar-nav ms-auto flex-row gap-3 align-items-center">
+        {% if current_user.is_authenticated %}
+          {% if current_user.role == 'commercant' %}
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('paniers.mes_paniers') }}">Mes paniers</a>
+          </li>
+          {% endif %}
+          <li class="nav-item text-white small">{{ current_user.nom }}</li>
+          <li class="nav-item">
+            <form method="post" action="{{ url_for('auth.deconnexion') }}" class="m-0">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button class="btn btn-sm btn-outline-light">Déconnexion</button>
+            </form>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.connexion') }}">Connexion</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.inscription') }}">Inscription</a></li>
+        {% endif %}
+      </ul>
     </div>
   </nav>
 

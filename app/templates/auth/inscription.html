@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block titre %}Inscription — TGTG Tunisie{% endblock %}
+{% macro champ(f) %}
+<div class="mb-3">
+  {{ f.label(class="form-label") }}
+  {{ f(class="form-control" ~ (" is-invalid" if f.errors else "")) }}
+  {% for e in f.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+</div>
+{% endmacro %}
+{% block contenu %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <h1 class="h3 mb-3">Créer un compte</h1>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="mb-3">
+        {{ form.role.label(class="form-label") }}
+        {{ form.role(class="form-select", id="role") }}
+      </div>
+      {{ champ(form.nom) }}
+      {{ champ(form.email) }}
+      {{ champ(form.telephone) }}
+      {{ champ(form.mot_de_passe) }}
+      {{ champ(form.confirmation) }}
+
+      <fieldset id="bloc-commerce" class="border rounded p-3 mb-3">
+        <legend class="h6 px-2 w-auto">Votre commerce</legend>
+        {{ champ(form.nom_commerce) }}
+        <div class="mb-3">
+          {{ form.type_commerce.label(class="form-label") }}
+          {{ form.type_commerce(class="form-select") }}
+        </div>
+        {{ champ(form.ville) }}
+        {{ champ(form.adresse) }}
+      </fieldset>
+
+      {{ form.submit(class="btn btn-brand w-100") }}
+    </form>
+    <p class="mt-3 small">Déjà inscrit ?
+      <a href="{{ url_for('auth.connexion') }}">Se connecter</a></p>
+  </div>
+</div>
+<script>
+  // Affiche le bloc « commerce » seulement pour le rôle commerçant.
+  const role = document.getElementById("role");
+  const bloc = document.getElementById("bloc-commerce");
+  function maj() { bloc.hidden = role.value !== "commercant"; }
+  role.addEventListener("change", maj);
+  maj();
+</script>
+{% endblock %}
