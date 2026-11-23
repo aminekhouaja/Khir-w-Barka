@@ -18,6 +18,13 @@
           <li class="nav-item">
             <a class="nav-link" href="{{ url_for('paniers.mes_paniers') }}">Mes paniers</a>
           </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('reservations.reservations_commerce') }}">Réservations</a>
+          </li>
+          {% elif current_user.role == 'client' %}
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('reservations.mes_reservations') }}">Mes réservations</a>
+          </li>
           {% endif %}
           <li class="nav-item text-white small">{{ current_user.nom }}</li>
           <li class="nav-item">

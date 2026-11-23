@@ -43,6 +43,10 @@ Comptes de démonstration (mot de passe : `demo1234`) :
 | Commerçant | boulangerie@demo.tn |
 | Commerçant | patisserie@demo.tn |
 
+> Sprint 2 : le client réserve depuis le détail d'un panier (`/paniers/<id>`),
+> retrouve ses codes dans « Mes réservations » et peut annuler avant le
+> créneau ; le commerçant confirme le retrait avec le code dans « Réservations ».
+>
 > Sprint 1 : vous pouvez aussi créer un compte (`/auth/inscription`), vous
 > connecter (`/auth/connexion`) et, en tant que commerçant, publier un panier
 > (`/paniers/nouveau`). Mot de passe des comptes de démo : `demo1234`.
@@ -81,7 +85,7 @@ tgtg-tunisie/
 
 - [x] Sprint 0 : structure du projet, modèles, base de données, tests de base
 - [x] Sprint 1 : inscription, connexion, publication des paniers
-- [ ] Sprint 2 : consultation, réservation, annulation, retrait
+- [x] Sprint 2 : consultation, réservation, annulation, retrait
 - [ ] Sprint 3 : tests, notes et favoris, déploiement
 
 ## Publier sur GitHub

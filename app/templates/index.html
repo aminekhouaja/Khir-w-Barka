@@ -2,6 +2,29 @@
 {% block contenu %}
 <h1 class="h3 mb-3">Paniers disponibles</h1>
 
+<form method="get" class="row g-2 mb-4">
+  <div class="col-12 col-md-3">
+    <select name="type_commerce" class="form-select" aria-label="Type de commerce">
+      <option value="">Tous les types</option>
+      {% for t in types %}
+      <option value="{{ t }}" {{ "selected" if filtres.type_commerce == t }}>{{ t }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-6 col-md-3">
+    <input type="text" name="ville" value="{{ filtres.ville }}" class="form-control"
+           placeholder="Ville" aria-label="Ville">
+  </div>
+  <div class="col-6 col-md-3">
+    <input type="text" name="prix_max" value="{{ filtres.prix_max }}" class="form-control"
+           placeholder="Prix max (DT)" aria-label="Prix maximum">
+  </div>
+  <div class="col-12 col-md-3 d-flex gap-2">
+    <button class="btn btn-brand flex-fill">Filtrer</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('main.accueil') }}">Réinitialiser</a>
+  </div>
+</form>
+
 {% if paniers %}
 <div class="row g-3">
   {% for p in paniers %}
@@ -16,11 +39,12 @@
           <span class="text-decoration-line-through text-muted">
             {{ "%.2f"|format(p.valeur_estimee) }} DT</span>
         </p>
-        <p class="small mb-0">
+        <p class="small mb-2">
           Retrait : {{ p.debut_retrait.strftime("%d/%m %H:%M") }}
           – {{ p.fin_retrait.strftime("%H:%M") }}<br>
           Restants : {{ p.quantite_restante }}
         </p>
+        <a class="btn btn-sm btn-brand" href="{{ url_for('paniers.detail', panier_id=p.id) }}">Voir le détail</a>
       </div>
     </div>
   </div>

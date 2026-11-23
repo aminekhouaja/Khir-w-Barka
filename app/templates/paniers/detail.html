@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block titre %}{{ panier.titre }} — TGTG Tunisie{% endblock %}
+{% block contenu %}
+<div class="row justify-content-center">
+  <div class="col-12 col-md-8 col-lg-6">
+    <a class="small" href="{{ url_for('main.accueil') }}">&larr; Tous les paniers</a>
+    <h1 class="h3 mt-2">{{ panier.titre }}</h1>
+    <p class="text-muted">
+      {{ panier.commerce.nom }} ({{ panier.commerce.type_commerce }}) —
+      {{ panier.commerce.ville }}{% if panier.commerce.adresse %}, {{ panier.commerce.adresse }}{% endif %}
+    </p>
+    {% if panier.description %}<p>{{ panier.description }}</p>{% endif %}
+    <p class="fs-5 mb-1">
+      <strong>{{ "%.2f"|format(panier.prix) }} DT</strong>
+      <span class="text-decoration-line-through text-muted fs-6">
+        {{ "%.2f"|format(panier.valeur_estimee) }} DT</span>
+    </p>
+    <p>
+      Retrait : {{ panier.debut_retrait.strftime("%d/%m/%Y %H:%M") }}
+      – {{ panier.fin_retrait.strftime("%H:%M") }}<br>
+      Restants : {{ panier.quantite_restante }}<br>
+      <span class="small text-muted">Paiement en espèces au retrait.</span>
+    </p>
+
+    {% if not disponible %}
+      <div class="alert alert-secondary">Ce panier n'est plus disponible.</div>
+    {% elif not current_user.is_authenticated %}
+      <a class="btn btn-brand"
+         href="{{ url_for('auth.connexion', next=url_for('paniers.detail', panier_id=panier.id)) }}">
+        Se connecter pour réserver</a>
+    {% elif current_user.role == 'client' %}
+      <form method="post" action="{{ url_for('reservations.reserver', panier_id=panier.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-brand">Réserver ce panier</button>
+      </form>
+    {% else %}
+      <div class="alert alert-info">Seuls les clients peuvent réserver.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

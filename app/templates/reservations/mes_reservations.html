@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titre %}Mes réservations — TGTG Tunisie{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Mes réservations</h1>
+{% if reservations %}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Panier</th><th>Retrait</th><th>Code</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+      {% for r in reservations %}
+      <tr>
+        <td>
+          <a href="{{ url_for('paniers.detail', panier_id=r.panier.id) }}">{{ r.panier.titre }}</a><br>
+          <span class="small text-muted">{{ r.panier.commerce.nom }} — {{ r.panier.commerce.ville }}</span>
+        </td>
+        <td>{{ r.panier.debut_retrait.strftime("%d/%m %H:%M") }} – {{ r.panier.fin_retrait.strftime("%H:%M") }}</td>
+        <td><code class="fs-6">{{ r.code_retrait }}</code></td>
+        <td>
+          {% if r.statut.name == 'RESERVEE' %}<span class="badge text-bg-primary">{{ r.statut.value }}</span>
+          {% elif r.statut.name == 'RETIREE' %}<span class="badge text-bg-success">{{ r.statut.value }}</span>
+          {% else %}<span class="badge text-bg-secondary">{{ r.statut.value }}</span>{% endif %}
+        </td>
+        <td>
+          {% if r.statut.name == 'RESERVEE' and maintenant < r.panier.debut_retrait %}
+          <form method="post" action="{{ url_for('reservations.annuler', reservation_id=r.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-sm btn-outline-danger">Annuler</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-muted">Vous n'avez pas encore réservé de panier.</p>
+{% endif %}
+{% endblock %}

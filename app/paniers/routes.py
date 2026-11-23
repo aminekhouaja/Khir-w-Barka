@@ -1,13 +1,15 @@
-"""Routes des paniers : publication et suivi côté commerçant (sprint 1)."""
+"""Routes des paniers : détail, publication et suivi côté commerçant."""
 from flask import flash, redirect, render_template, url_for
 from flask_login import current_user
 
 from app.decorators import role_requis
+from app.extensions import db
 from app.models import Panier
 from app.paniers import bp
 from app.paniers.forms import PanierForm
 from app.services.erreurs import ErreurMetier
 from app.services.paniers import publier_panier
+from app.utils import maintenant
 
 
 @bp.route("/nouveau", methods=["GET", "POST"])
@@ -46,3 +48,11 @@ def mes_paniers():
         .all()
     )
     return render_template("paniers/mes_paniers.html", paniers=paniers)
+
+
+@bp.route("/<int:panier_id>")
+def detail(panier_id):
+    """Détail d'un panier, accessible sans compte (BF-02)."""
+    panier = db.get_or_404(Panier, panier_id)
+    return render_template("paniers/detail.html", panier=panier,
+                           disponible=panier.est_disponible(maintenant()))

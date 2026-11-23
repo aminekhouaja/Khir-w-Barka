@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block titre %}Réservations — TGTG Tunisie{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Réservations de mes paniers</h1>
+
+<form method="post" class="row g-2 align-items-end mb-4" novalidate>
+  {{ form.hidden_tag() }}
+  <div class="col-12 col-md-4">
+    {{ form.code.label(class="form-label") }}
+    {{ form.code(class="form-control text-uppercase" ~ (" is-invalid" if form.code.errors else ""),
+                 autocomplete="off") }}
+    {% for e in form.code.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+  </div>
+  <div class="col-12 col-md-4">{{ form.submit(class="btn btn-brand") }}</div>
+</form>
+
+{% if reservations %}
+<div class="table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Client</th><th>Panier</th><th>Retrait</th><th>Code</th><th>Statut</th><th>Payé</th></tr></thead>
+    <tbody>
+      {% for r in reservations %}
+      <tr>
+        <td>{{ r.client.nom }}{% if r.client.telephone %}<br><span class="small text-muted">{{ r.client.telephone }}</span>{% endif %}</td>
+        <td>{{ r.panier.titre }}</td>
+        <td>{{ r.panier.debut_retrait.strftime("%d/%m %H:%M") }} – {{ r.panier.fin_retrait.strftime("%H:%M") }}</td>
+        <td><code class="fs-6">{{ r.code_retrait }}</code></td>
+        <td>{{ r.statut.value }}</td>
+        <td>{{ "Oui" if r.paye else "Non" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="text-muted">Aucune réservation pour le moment.</p>
+{% endif %}
+{% endblock %}

@@ -1,6 +1,6 @@
-"""Logique métier des paniers : publication par un commerçant (BF-20)."""
+"""Logique métier des paniers : publication (BF-20) et consultation (BF-01, BF-10)."""
 from app.extensions import db
-from app.models import Commercant, Panier
+from app.models import Commerce, Commercant, Panier
 from app.services.erreurs import ErreurMetier
 from app.utils import maintenant
 
@@ -41,3 +41,23 @@ def publier_panier(commercant, titre, description, prix, valeur_estimee,
     db.session.add(panier)
     db.session.commit()
     return panier
+
+
+def lister_paniers_disponibles(type_commerce=None, ville=None, prix_max=None):
+    """Retourne les paniers publics, éventuellement filtrés (BF-01, BF-10, BF-40).
+
+    Un panier est public s'il est actif, en stock et si son créneau de retrait
+    n'est pas terminé. Les filtres vides sont ignorés.
+    """
+    requete = Panier.query.join(Commerce).filter(
+        Panier.actif.is_(True),
+        Panier.quantite_restante > 0,
+        Panier.fin_retrait > maintenant(),
+    )
+    if type_commerce:
+        requete = requete.filter(Commerce.type_commerce == type_commerce)
+    if ville:
+        requete = requete.filter(Commerce.ville.ilike(f"%{ville.strip()}%"))
+    if prix_max is not None:
+        requete = requete.filter(Panier.prix <= prix_max)
+    return requete.order_by(Panier.debut_retrait).all()
