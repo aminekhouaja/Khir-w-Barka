@@ -1,4 +1,4 @@
-# TGTG Tunisie
+# Khir w Barka (nom de code du projet : TGTG Tunisie)
 
 Application web de vente de paniers surprises d'invendus alimentaires à prix
 réduit (inspirée de Too Good To Go), adaptée à la Tunisie.
@@ -43,6 +43,9 @@ Comptes de démonstration (mot de passe : `demo1234`) :
 | Commerçant | boulangerie@demo.tn |
 | Commerçant | patisserie@demo.tn |
 
+> Design : identité « Khir w Barka » (tickets de paniers, bannière à motif de zellige,
+> mode sombre avec le bouton de l'en-tête, menu repliable sur mobile).
+>
 > Sprint 3 : après le retrait, le client note le commerce (« Mes réservations »),
 > ajoute des commerces à ses favoris (page d'un panier, puis « Mes favoris »),
 > et la note moyenne s'affiche sur l'accueil et sur la page du panier.

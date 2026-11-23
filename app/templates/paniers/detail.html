@@ -1,62 +1,71 @@
 {% extends "base.html" %}
 {% from "_etoiles.html" import etoiles %}
-{% block titre %}{{ panier.titre }} — TGTG Tunisie{% endblock %}
+{% block titre %}{{ panier.titre }} — Khir w Barka{% endblock %}
 {% block contenu %}
-<div class="row justify-content-center">
-  <div class="col-12 col-md-8 col-lg-6">
-    <a class="small" href="{{ url_for('main.accueil') }}">&larr; Tous les paniers</a>
-    <h1 class="h3 mt-2">{{ panier.titre }}</h1>
-    <p class="text-muted">
-      {{ panier.commerce.nom }} ({{ panier.commerce.type_commerce }}) —
+{% set remise = ((1 - panier.prix / panier.valeur_estimee) * 100) | round | int %}
+<a class="small" href="{{ url_for('main.accueil') }}">&larr; Tous les paniers</a>
+
+<div class="row g-4 mt-1">
+  <div class="col-12 col-lg-7">
+    <h1 class="h2">{{ panier.titre }}</h1>
+    <p class="text-muted mb-1">
+      {{ panier.commerce.nom }} ({{ panier.commerce.type_commerce }}),
       {{ panier.commerce.ville }}{% if panier.commerce.adresse %}, {{ panier.commerce.adresse }}{% endif %}
     </p>
-    <p class="mb-2">{{ etoiles(stats) }}</p>
+    <p class="mb-3">{{ etoiles(stats) }}</p>
+
     {% if current_user.is_authenticated and current_user.role == 'client' %}
     <form method="post" class="mb-3"
           action="{{ url_for('favoris.retirer' if favori else 'favoris.ajouter', commerce_id=panier.commerce_id) }}">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <input type="hidden" name="retour" value="{{ url_for('paniers.detail', panier_id=panier.id) }}">
-      <button class="btn btn-sm {{ 'btn-outline-secondary' if favori else 'btn-outline-danger' }}">
+      <button class="btn btn-sm btn-quiet">
         {{ '♥ Retirer des favoris' if favori else '♡ Ajouter aux favoris' }}</button>
     </form>
     {% endif %}
-    {% if panier.description %}<p>{{ panier.description }}</p>{% endif %}
-    <p class="fs-5 mb-1">
-      <strong>{{ "%.2f"|format(panier.prix) }} DT</strong>
-      <span class="text-decoration-line-through text-muted fs-6">
-        {{ "%.2f"|format(panier.valeur_estimee) }} DT</span>
-    </p>
-    <p>
-      Retrait : {{ panier.debut_retrait.strftime("%d/%m/%Y %H:%M") }}
-      – {{ panier.fin_retrait.strftime("%H:%M") }}<br>
-      Restants : {{ panier.quantite_restante }}<br>
-      <span class="small text-muted">Paiement en espèces au retrait.</span>
-    </p>
 
-    {% if not disponible %}
-      <div class="alert alert-secondary">Ce panier n'est plus disponible.</div>
-    {% elif not current_user.is_authenticated %}
-      <a class="btn btn-brand"
-         href="{{ url_for('auth.connexion', next=url_for('paniers.detail', panier_id=panier.id)) }}">
-        Se connecter pour réserver</a>
-    {% elif current_user.role == 'client' %}
-      <form method="post" action="{{ url_for('reservations.reserver', panier_id=panier.id) }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="btn btn-brand">Réserver ce panier</button>
-      </form>
-    {% else %}
-      <div class="alert alert-info">Seuls les clients peuvent réserver.</div>
-    {% endif %}
+    {% if panier.description %}<p class="fs-5">{{ panier.description }}</p>{% endif %}
 
     {% if avis %}
-    <h2 class="h6 mt-4">Avis récents</h2>
-    <ul class="list-unstyled small">
+    <h2 class="h5 mt-4">Avis récents</h2>
+    <ul class="list-unstyled">
       {% for a in avis %}
-      <li class="mb-2"><span class="text-warning">{{ '★' * a.note }}</span>
-        <span class="text-muted">{{ '★' * (5 - a.note) }}</span> {{ a.commentaire }}</li>
+      <li class="mb-2"><span class="text-warning">{{ '★' * a.note }}</span><span class="text-muted">{{ '★' * (5 - a.note) }}</span>
+        {{ a.commentaire }}</li>
       {% endfor %}
     </ul>
     {% endif %}
+  </div>
+
+  <div class="col-12 col-lg-5">
+    <div class="panneau">
+      <p class="mb-1">
+        <span class="panneau-prix">{{ "%.2f"|format(panier.prix)|replace(".", ",") }} DT</span>
+        <span class="price-old"><s>{{ "%.2f"|format(panier.valeur_estimee)|replace(".", ",") }} DT</s></span>
+      </p>
+      <p class="text-muted">Vous économisez {{ remise }} %. Paiement en espèces au retrait.</p>
+      <p class="mb-1">
+        <strong>Retrait</strong><br>
+        {{ panier.debut_retrait.strftime("%d/%m/%Y") }},
+        de {{ panier.debut_retrait.strftime("%H:%M") }} à {{ panier.fin_retrait.strftime("%H:%M") }}
+      </p>
+      <p><strong>Restants</strong> : {{ panier.quantite_restante }}</p>
+
+      {% if not disponible %}
+        <div class="alert alert-secondary mb-0">Ce panier n'est plus disponible.</div>
+      {% elif not current_user.is_authenticated %}
+        <a class="btn btn-brand w-100"
+           href="{{ url_for('auth.connexion', next=url_for('paniers.detail', panier_id=panier.id)) }}">
+          Se connecter pour réserver</a>
+      {% elif current_user.role == 'client' %}
+        <form method="post" action="{{ url_for('reservations.reserver', panier_id=panier.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-brand w-100">Réserver ce panier</button>
+        </form>
+      {% else %}
+        <div class="alert alert-info mb-0">Seuls les clients peuvent réserver.</div>
+      {% endif %}
+    </div>
   </div>
 </div>
 {% endblock %}

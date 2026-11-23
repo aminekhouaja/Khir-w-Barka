@@ -1,9 +1,71 @@
 {% extends "base.html" %}
-{% from "_etoiles.html" import etoiles %}
-{% block contenu %}
-<h1 class="h3 mb-3">Paniers disponibles</h1>
+{% from "_ticket.html" import ticket %}
+{% block titre %}Khir w Barka — paniers anti-gaspi en Tunisie{% endblock %}
 
-<form method="get" class="row g-2 mb-4">
+{% block hero %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <h1>Sauvez le bon pain du soir.</h1>
+      <p class="hero-lead">
+        Boulangeries, pâtisseries et restaurants près de chez vous vendent leurs
+        invendus du jour en paniers surprise, à prix réduit. Vous réservez,
+        vous passez les chercher et vous payez en espèces sur place.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-brand btn-lg" href="#paniers">Voir les paniers</a>
+        {% if not current_user.is_authenticated %}
+        <a class="btn btn-light-outline btn-lg" href="{{ url_for('auth.inscription') }}">Je suis commerçant</a>
+        {% endif %}
+      </div>
+      <p class="hero-live">
+        {% if resume.paniers %}
+          Aujourd'hui, {{ resume.paniers }} {{ 'panier attend' if resume.paniers == 1 else 'paniers attendent' }}
+          un client chez {{ resume.commerces }} {{ 'commerçant' if resume.commerces == 1 else 'commerçants' }},
+          soit jusqu'à {{ resume.economies }} DT d'économies à partager.
+        {% else %}
+          Aucun panier pour l'instant : les commerçants publient en fin de journée.
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <svg viewBox="0 0 420 380" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <circle cx="210" cy="200" r="172" fill="#2f4a33"/>
+        <!-- anse -->
+        <path d="M112 214C112 70 308 70 308 214" fill="none" stroke="#f3f5ee" stroke-width="11" stroke-linecap="round"/>
+        <!-- baguette -->
+        <g transform="rotate(-24 170 220)">
+          <rect x="148" y="52" width="46" height="190" rx="23" fill="#e3a94e"/>
+          <path d="M156 96l30-12M156 134l30-12M156 172l30-12" stroke="#b9782a" stroke-width="5" stroke-linecap="round"/>
+        </g>
+        <!-- pain rond -->
+        <circle cx="252" cy="196" r="52" fill="#d98f3f"/>
+        <path d="M222 178c18 6 38 6 60 0M218 200c22 8 46 8 68 0M228 222c16 5 32 5 48 0" stroke="#a9651f" stroke-width="5" stroke-linecap="round" fill="none"/>
+        <!-- makroud (pâtisserie tunisienne en losange) -->
+        <g transform="rotate(45 320 214)">
+          <rect x="288" y="182" width="64" height="64" rx="14" fill="#c98a2b"/>
+          <rect x="300" y="194" width="40" height="40" rx="8" fill="#f0b429"/>
+          <circle cx="320" cy="214" r="5" fill="#8a5a14"/>
+        </g>
+        <!-- feuille -->
+        <path d="M206 62c6-26 34-34 52-24-4 22-26 38-52 24z" fill="#a9d27a"/>
+        <!-- panier -->
+        <path d="M84 214h252l-26 112c-3 13-12 20-25 20H135c-13 0-22-7-25-20z" fill="#d45a3a"/>
+        <g stroke="#b94a2c" stroke-width="5" stroke-linecap="round" fill="none">
+          <path d="M96 250h228M104 288h212"/>
+          <path d="M148 214l8 132M210 214v132M272 214l-8 132"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block contenu %}
+<h2 class="h3 mb-3" id="paniers">Paniers disponibles</h2>
+
+<form method="get" class="filtres row g-2" aria-label="Filtrer les paniers">
   <div class="col-12 col-md-3">
     <select name="type_commerce" class="form-select" aria-label="Type de commerce">
       <option value="">Tous les types</option>
@@ -18,41 +80,55 @@
   </div>
   <div class="col-6 col-md-3">
     <input type="text" name="prix_max" value="{{ filtres.prix_max }}" class="form-control"
-           placeholder="Prix max (DT)" aria-label="Prix maximum">
+           placeholder="Prix max (DT)" aria-label="Prix maximum" inputmode="decimal">
   </div>
   <div class="col-12 col-md-3 d-flex gap-2">
     <button class="btn btn-brand flex-fill">Filtrer</button>
-    <a class="btn btn-outline-secondary" href="{{ url_for('main.accueil') }}">Réinitialiser</a>
+    <a class="btn btn-quiet" href="{{ url_for('main.accueil') }}">Réinitialiser</a>
   </div>
 </form>
 
 {% if paniers %}
-<div class="row g-3">
+<div class="row g-4">
   {% for p in paniers %}
-  <div class="col-12 col-md-6 col-lg-4">
-    <div class="card h-100">
-      <div class="card-body">
-        <h2 class="h5 card-title">{{ p.titre }}</h2>
-        <p class="text-muted mb-1">{{ p.commerce.nom }} — {{ p.commerce.ville }}</p>
-        <p class="mb-2">{{ etoiles(stats.get(p.commerce_id)) }}</p>
-        <p class="card-text">{{ p.description }}</p>
-        <p class="mb-1">
-          <strong>{{ "%.2f"|format(p.prix) }} DT</strong>
-          <span class="text-decoration-line-through text-muted">
-            {{ "%.2f"|format(p.valeur_estimee) }} DT</span>
-        </p>
-        <p class="small mb-2">
-          Retrait : {{ p.debut_retrait.strftime("%d/%m %H:%M") }}
-          – {{ p.fin_retrait.strftime("%H:%M") }}<br>
-          Restants : {{ p.quantite_restante }}
-        </p>
-        <a class="btn btn-sm btn-brand" href="{{ url_for('paniers.detail', panier_id=p.id) }}">Voir le détail</a>
-      </div>
-    </div>
-  </div>
+  <div class="col-12 col-md-6 col-lg-4">{{ ticket(p, stats) }}</div>
   {% endfor %}
 </div>
 {% else %}
-<p class="text-muted">Aucun panier disponible pour le moment.</p>
+<p class="text-muted">Aucun panier disponible pour le moment. Modifiez les filtres ou revenez en fin de journée.</p>
+{% endif %}
+{% endblock %}
+
+{% block apres %}
+<section class="etapes" aria-labelledby="titre-etapes">
+  <div class="container">
+    <h2 id="titre-etapes">Comment ça marche</h2>
+    <ol class="etapes-liste">
+      <li>
+        <h3>Trouvez</h3>
+        <p>Parcourez les paniers du jour près de chez vous, sans créer de compte.</p>
+      </li>
+      <li>
+        <h3>Réservez</h3>
+        <p>Réservez en un clic et recevez votre code de retrait.</p>
+      </li>
+      <li>
+        <h3>Retirez</h3>
+        <p>Passez au magasin pendant le créneau, donnez votre code et payez en espèces.</p>
+      </li>
+    </ol>
+  </div>
+</section>
+
+{% if not current_user.is_authenticated %}
+<div class="container py-5">
+  <div class="appel">
+    <div>
+      <h2>Vous avez des invendus ?</h2>
+      <p>Publiez votre premier panier en moins de 3 minutes et vendez ce qui serait jeté.</p>
+    </div>
+    <a class="btn btn-brand btn-lg" href="{{ url_for('auth.inscription') }}">Créer mon compte commerçant</a>
+  </div>
+</div>
 {% endif %}
 {% endblock %}

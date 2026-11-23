@@ -17,6 +17,16 @@ def _prix_max():
     return valeur if valeur >= 0 else None
 
 
+def _resume(paniers):
+    """Chiffres de la bannière : paniers à sauver et économies possibles."""
+    return {
+        "paniers": sum(p.quantite_restante for p in paniers),
+        "economies": round(sum((p.valeur_estimee - p.prix) * p.quantite_restante
+                               for p in paniers)),
+        "commerces": len({p.commerce_id for p in paniers}),
+    }
+
+
 @bp.route("/")
 def accueil():
     """Liste des paniers disponibles avec filtres (BF-01, BF-10)."""
@@ -27,6 +37,7 @@ def accueil():
     stats = statistiques_commerces({p.commerce_id for p in paniers})
     return render_template(
         "index.html", paniers=paniers, types=TYPES_COMMERCE, stats=stats,
+        resume=_resume(lister_paniers_disponibles()),
         filtres={"type_commerce": type_commerce or "", "ville": ville or "",
                  "prix_max": request.args.get("prix_max", "")},
     )

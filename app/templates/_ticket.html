@@ -1,0 +1,28 @@
+{% from "_etoiles.html" import etoiles %}
+{% macro ticket(p, stats) %}
+{% set remise = ((1 - p.prix / p.valeur_estimee) * 100) | round | int %}
+<article class="ticket">
+  <span class="stamp" title="Réduction de {{ remise }} %">&minus;{{ remise }}&nbsp;%</span>
+  <div class="ticket-main">
+    <p class="ticket-shop"><strong>{{ p.commerce.nom }}</strong>, {{ p.commerce.ville }}</p>
+    <h3 class="ticket-title">
+      <a class="stretched-link" href="{{ url_for('paniers.detail', panier_id=p.id) }}">{{ p.titre }}</a>
+    </h3>
+    {% if p.description %}<p class="ticket-desc">{{ p.description | truncate(90) }}</p>{% endif %}
+    <p class="ticket-meta">
+      Retrait le {{ p.debut_retrait.strftime("%d/%m") }}
+      de {{ p.debut_retrait.strftime("%H:%M") }} à {{ p.fin_retrait.strftime("%H:%M") }}<br>
+      {{ etoiles(stats.get(p.commerce_id)) }}
+    </p>
+  </div>
+  <div class="ticket-stub">
+    <div>
+      <span class="price">{{ "%.2f"|format(p.prix)|replace(".", ",") }} DT</span>
+      <span class="price-old"><s>{{ "%.2f"|format(p.valeur_estimee)|replace(".", ",") }} DT</s></span>
+    </div>
+    <span class="stock {{ 'stock-low' if p.quantite_restante <= 2 }}">
+      {% if p.quantite_restante == 1 %}Plus qu'un{% elif p.quantite_restante <= 2 %}Plus que {{ p.quantite_restante }}{% else %}{{ p.quantite_restante }} restants{% endif %}
+    </span>
+  </div>
+</article>
+{% endmacro %}
