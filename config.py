@@ -27,6 +27,15 @@ class TestConfig(Config):
 
 
 class ProductionConfig(Config):
-    """Configuration de production : la clé secrète est obligatoire."""
+    """Configuration de production (hébergement en ligne).
+
+    - La clé secrète est obligatoire (variable d'environnement SECRET_KEY) ;
+      l'application refuse de démarrer sans elle.
+    - Les cookies de session ne sont envoyés qu'en HTTPS (BNF-04). Si le site
+      est servi en HTTP, définir COOKIE_SECURE=0 sinon la connexion échoue.
+    """
 
     SECRET_KEY = os.environ.get("SECRET_KEY")
+    SESSION_COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "1") != "0"
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"

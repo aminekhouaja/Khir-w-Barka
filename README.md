@@ -51,6 +51,11 @@ Comptes de démonstration (mot de passe : `demo1234`) :
 > connecter (`/auth/connexion`) et, en tant que commerçant, publier un panier
 > (`/paniers/nouveau`). Mot de passe des comptes de démo : `demo1234`.
 
+## Déploiement
+
+Voir [DEPLOIEMENT.md](DEPLOIEMENT.md) : lancement depuis GitHub et hébergement
+en ligne sur PythonAnywhere (le fichier `wsgi_pythonanywhere.py` sert de modèle).
+
 ## Tests et qualité du code
 
 ```bash
@@ -86,7 +91,7 @@ tgtg-tunisie/
 - [x] Sprint 0 : structure du projet, modèles, base de données, tests de base
 - [x] Sprint 1 : inscription, connexion, publication des paniers
 - [x] Sprint 2 : consultation, réservation, annulation, retrait
-- [ ] Sprint 3 : tests, notes et favoris, déploiement
+- [ ] Sprint 3 : déploiement (fichiers prêts), notes et favoris, tests de fin de parcours
 
 ## Publier sur GitHub
 

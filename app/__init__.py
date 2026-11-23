@@ -12,6 +12,11 @@ def create_app(config_class=Config):
     """
     app = Flask(__name__)
     app.config.from_object(config_class)
+    if not app.config.get("SECRET_KEY"):
+        raise RuntimeError(
+            "SECRET_KEY manquante : définissez la variable d'environnement "
+            "SECRET_KEY avant de lancer l'application."
+        )
 
     db.init_app(app)
     login_manager.init_app(app)
