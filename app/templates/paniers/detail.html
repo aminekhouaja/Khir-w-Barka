@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_etoiles.html" import etoiles %}
 {% block titre %}{{ panier.titre }} — TGTG Tunisie{% endblock %}
 {% block contenu %}
 <div class="row justify-content-center">
@@ -9,6 +10,16 @@
       {{ panier.commerce.nom }} ({{ panier.commerce.type_commerce }}) —
       {{ panier.commerce.ville }}{% if panier.commerce.adresse %}, {{ panier.commerce.adresse }}{% endif %}
     </p>
+    <p class="mb-2">{{ etoiles(stats) }}</p>
+    {% if current_user.is_authenticated and current_user.role == 'client' %}
+    <form method="post" class="mb-3"
+          action="{{ url_for('favoris.retirer' if favori else 'favoris.ajouter', commerce_id=panier.commerce_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="retour" value="{{ url_for('paniers.detail', panier_id=panier.id) }}">
+      <button class="btn btn-sm {{ 'btn-outline-secondary' if favori else 'btn-outline-danger' }}">
+        {{ '♥ Retirer des favoris' if favori else '♡ Ajouter aux favoris' }}</button>
+    </form>
+    {% endif %}
     {% if panier.description %}<p>{{ panier.description }}</p>{% endif %}
     <p class="fs-5 mb-1">
       <strong>{{ "%.2f"|format(panier.prix) }} DT</strong>
@@ -35,6 +46,16 @@
       </form>
     {% else %}
       <div class="alert alert-info">Seuls les clients peuvent réserver.</div>
+    {% endif %}
+
+    {% if avis %}
+    <h2 class="h6 mt-4">Avis récents</h2>
+    <ul class="list-unstyled small">
+      {% for a in avis %}
+      <li class="mb-2"><span class="text-warning">{{ '★' * a.note }}</span>
+        <span class="text-muted">{{ '★' * (5 - a.note) }}</span> {{ a.commentaire }}</li>
+      {% endfor %}
+    </ul>
     {% endif %}
   </div>
 </div>

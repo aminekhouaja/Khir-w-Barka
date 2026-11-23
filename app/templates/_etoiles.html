@@ -1,0 +1,6 @@
+{% macro etoiles(stats) %}
+{% if stats %}<span class="text-warning" aria-hidden="true">&#9733;</span>
+<strong>{{ "%.1f"|format(stats[0]) }}</strong>
+<span class="text-muted small">({{ stats[1] }} avis)</span>
+{% else %}<span class="text-muted small">Pas encore d'avis</span>{% endif %}
+{% endmacro %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_etoiles.html" import etoiles %}
 {% block contenu %}
 <h1 class="h3 mb-3">Paniers disponibles</h1>
 
@@ -33,6 +34,7 @@
       <div class="card-body">
         <h2 class="h5 card-title">{{ p.titre }}</h2>
         <p class="text-muted mb-1">{{ p.commerce.nom }} — {{ p.commerce.ville }}</p>
+        <p class="mb-2">{{ etoiles(stats.get(p.commerce_id)) }}</p>
         <p class="card-text">{{ p.description }}</p>
         <p class="mb-1">
           <strong>{{ "%.2f"|format(p.prix) }} DT</strong>

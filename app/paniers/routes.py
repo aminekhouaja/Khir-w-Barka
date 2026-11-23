@@ -7,7 +7,9 @@ from app.extensions import db
 from app.models import Panier
 from app.paniers import bp
 from app.paniers.forms import PanierForm
+from app.services.avis import avis_recents, statistiques_commerces
 from app.services.erreurs import ErreurMetier
+from app.services.favoris import est_favori
 from app.services.paniers import publier_panier
 from app.utils import maintenant
 
@@ -54,5 +56,10 @@ def mes_paniers():
 def detail(panier_id):
     """Détail d'un panier, accessible sans compte (BF-02)."""
     panier = db.get_or_404(Panier, panier_id)
-    return render_template("paniers/detail.html", panier=panier,
-                           disponible=panier.est_disponible(maintenant()))
+    stats = statistiques_commerces([panier.commerce_id]).get(panier.commerce_id)
+    favori = (current_user.is_authenticated and current_user.role == "client"
+              and est_favori(current_user, panier.commerce_id))
+    return render_template(
+        "paniers/detail.html", panier=panier, stats=stats, favori=favori,
+        avis=avis_recents(panier.commerce_id),
+        disponible=panier.est_disponible(maintenant()))

@@ -26,6 +26,21 @@
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <button class="btn btn-sm btn-outline-danger">Annuler</button>
           </form>
+          {% elif r.statut.name == 'RETIREE' %}
+            {% if r.avis %}
+            <span class="text-warning">{{ '★' * r.avis.note }}</span><span class="text-muted">{{ '★' * (5 - r.avis.note) }}</span>
+            {% else %}
+            <form method="post" action="{{ url_for('reservations.noter', reservation_id=r.id) }}"
+                  class="d-flex gap-1 align-items-center">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select name="note" class="form-select form-select-sm w-auto" aria-label="Note">
+                {% for n in [5, 4, 3, 2, 1] %}<option value="{{ n }}">{{ n }} ★</option>{% endfor %}
+              </select>
+              <input type="text" name="commentaire" maxlength="500" class="form-control form-control-sm"
+                     placeholder="Commentaire (facultatif)" aria-label="Commentaire">
+              <button class="btn btn-sm btn-brand">Noter</button>
+            </form>
+            {% endif %}
           {% endif %}
         </td>
       </tr>

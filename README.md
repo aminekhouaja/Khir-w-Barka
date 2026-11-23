@@ -43,6 +43,10 @@ Comptes de démonstration (mot de passe : `demo1234`) :
 | Commerçant | boulangerie@demo.tn |
 | Commerçant | patisserie@demo.tn |
 
+> Sprint 3 : après le retrait, le client note le commerce (« Mes réservations »),
+> ajoute des commerces à ses favoris (page d'un panier, puis « Mes favoris »),
+> et la note moyenne s'affiche sur l'accueil et sur la page du panier.
+>
 > Sprint 2 : le client réserve depuis le détail d'un panier (`/paniers/<id>`),
 > retrouve ses codes dans « Mes réservations » et peut annuler avant le
 > créneau ; le commerçant confirme le retrait avec le code dans « Réservations ».
@@ -91,7 +95,7 @@ tgtg-tunisie/
 - [x] Sprint 0 : structure du projet, modèles, base de données, tests de base
 - [x] Sprint 1 : inscription, connexion, publication des paniers
 - [x] Sprint 2 : consultation, réservation, annulation, retrait
-- [ ] Sprint 3 : déploiement (fichiers prêts), notes et favoris, tests de fin de parcours
+- [x] Sprint 3 : déploiement, notes et favoris, tests de fin de parcours
 
 ## Publier sur GitHub
 

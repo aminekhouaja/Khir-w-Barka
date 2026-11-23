@@ -2,6 +2,7 @@
 from flask import Blueprint, render_template, request
 
 from app.auth.forms import TYPES_COMMERCE
+from app.services.avis import statistiques_commerces
 from app.services.paniers import lister_paniers_disponibles
 
 bp = Blueprint("main", __name__)
@@ -23,8 +24,9 @@ def accueil():
     ville = request.args.get("ville", "").strip() or None
     prix_max = _prix_max()
     paniers = lister_paniers_disponibles(type_commerce, ville, prix_max)
+    stats = statistiques_commerces({p.commerce_id for p in paniers})
     return render_template(
-        "index.html", paniers=paniers, types=TYPES_COMMERCE,
+        "index.html", paniers=paniers, types=TYPES_COMMERCE, stats=stats,
         filtres={"type_commerce": type_commerce or "", "ville": ville or "",
                  "prix_max": request.args.get("prix_max", "")},
     )

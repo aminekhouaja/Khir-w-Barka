@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_etoiles.html" import etoiles %}
+{% block titre %}Mes favoris — TGTG Tunisie{% endblock %}
+{% block contenu %}
+<h1 class="h3 mb-3">Mes favoris</h1>
+{% if commerces %}
+{% for c in commerces %}
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h2 class="h5 mb-1">{{ c.nom }}</h2>
+        <p class="text-muted mb-1">{{ c.type_commerce }} — {{ c.ville }}</p>
+        <p class="mb-2">{{ etoiles(stats.get(c.id)) }}</p>
+      </div>
+      <form method="post" action="{{ url_for('favoris.retirer', commerce_id=c.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-sm btn-outline-secondary">Retirer</button>
+      </form>
+    </div>
+    {% set dispo = paniers | selectattr('commerce_id', 'equalto', c.id) | list %}
+    {% if dispo %}
+      <ul class="mb-0">
+        {% for p in dispo %}
+        <li><a href="{{ url_for('paniers.detail', panier_id=p.id) }}">{{ p.titre }}</a>
+          — {{ "%.2f"|format(p.prix) }} DT, retrait
+          {{ p.debut_retrait.strftime("%d/%m %H:%M") }}–{{ p.fin_retrait.strftime("%H:%M") }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted small mb-0">Aucun panier disponible pour le moment.</p>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% else %}
+<p class="text-muted">Vous n'avez pas encore de favori. Ouvrez un panier et cliquez sur « Ajouter aux favoris ».</p>
+{% endif %}
+{% endblock %}

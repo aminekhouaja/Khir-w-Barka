@@ -25,6 +25,9 @@
           <li class="nav-item">
             <a class="nav-link" href="{{ url_for('reservations.mes_reservations') }}">Mes réservations</a>
           </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{{ url_for('favoris.mes_favoris') }}">Mes favoris</a>
+          </li>
           {% endif %}
           <li class="nav-item text-white small">{{ current_user.nom }}</li>
           <li class="nav-item">

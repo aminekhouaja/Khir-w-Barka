@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titre %}Accès refusé — TGTG Tunisie{% endblock %}
+{% block contenu %}
+<div class="text-center py-5">
+  <p class="display-4 text-muted mb-2">403</p>
+  <h1 class="h3">Accès refusé</h1>
+  <p class="text-muted">Vous n'avez pas le droit d'accéder à cette page.</p>
+  <a class="btn btn-brand" href="{{ url_for('main.accueil') }}">Retour à l'accueil</a>
+</div>
+{% endblock %}

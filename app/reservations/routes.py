@@ -4,7 +4,8 @@ from flask_login import current_user
 
 from app.decorators import role_requis
 from app.reservations import bp
-from app.reservations.forms import RetraitForm
+from app.reservations.forms import AvisForm, RetraitForm
+from app.services.avis import noter_reservation
 from app.services.erreurs import ErreurAcces, ErreurMetier
 from app.services.reservations import (annuler_reservation, confirmer_retrait,
                                        reservations_du_client,
@@ -50,6 +51,26 @@ def annuler(reservation_id):
         flash(str(erreur), "danger")
     else:
         flash("Réservation annulée.", "info")
+    return redirect(url_for("reservations.mes_reservations"))
+
+
+@bp.route("/<int:reservation_id>/noter", methods=["POST"])
+@role_requis("client")
+def noter(reservation_id):
+    """Note le commerce après le retrait d'un panier (BF-14)."""
+    form = AvisForm()
+    if not form.validate_on_submit():
+        flash("La note doit être comprise entre 1 et 5.", "danger")
+        return redirect(url_for("reservations.mes_reservations"))
+    try:
+        noter_reservation(current_user, reservation_id, form.note.data,
+                          form.commentaire.data)
+    except ErreurAcces:
+        abort(403)
+    except ErreurMetier as erreur:
+        flash(str(erreur), "danger")
+    else:
+        flash("Merci pour votre avis !", "success")
     return redirect(url_for("reservations.mes_reservations"))
 
 

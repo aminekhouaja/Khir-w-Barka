@@ -43,7 +43,8 @@ def publier_panier(commercant, titre, description, prix, valeur_estimee,
     return panier
 
 
-def lister_paniers_disponibles(type_commerce=None, ville=None, prix_max=None):
+def lister_paniers_disponibles(type_commerce=None, ville=None, prix_max=None,
+                               commerce_ids=None):
     """Retourne les paniers publics, éventuellement filtrés (BF-01, BF-10, BF-40).
 
     Un panier est public s'il est actif, en stock et si son créneau de retrait
@@ -60,4 +61,6 @@ def lister_paniers_disponibles(type_commerce=None, ville=None, prix_max=None):
         requete = requete.filter(Commerce.ville.ilike(f"%{ville.strip()}%"))
     if prix_max is not None:
         requete = requete.filter(Panier.prix <= prix_max)
+    if commerce_ids is not None:
+        requete = requete.filter(Panier.commerce_id.in_(list(commerce_ids)))
     return requete.order_by(Panier.debut_retrait).all()
