@@ -107,6 +107,6 @@ git init
 git add .
 git commit -m "Sprint 0 : structure du projet et modèles"
 git branch -M main
-git remote add origin https://github.com/<ton-compte>/tgtg-tunisie.git
+git remote add origin https://github.com/<ton-compte>/Khir-w-Barka.git
 git push -u origin main
 ```
